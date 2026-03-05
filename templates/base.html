@@ -1,0 +1,27 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<title>Student Management</title>
+</head>
+
+<body>
+
+<h2>Student Management System</h2>
+
+<a href="/students/">Home</a> |
+<a href="/students/add/">Add Student</a> |
+<a href="/logout/">Logout</a>
+
+<hr>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+{% block content %}
+{% endblock %}
+
+</body>
+</html>

@@ -14,32 +14,15 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-# from django.contrib import admin
-# from django.urls import path,include
-#
-# urlpatterns = [
-#     path('admin/', admin.site.urls),
-#     path('', include('students.urls')),
-# ]
 
 from django.contrib import admin
-from django.urls import path
-from students import views
+from django.urls import path,include
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
-
     path('admin/', admin.site.urls),
-
-
-    path('', views.student_list, name='student_list'),
-
-    path('student/', views.student_list, name='student_list'),
-    path('student/add/', views.student_add, name='student_add'),
-    path('student/edit/<int:id>/', views.student_edit, name='student_edit'),
-    path('student/delete/<int:id>/', views.student_delete, name='student_delete'),
-
+    path('', include('students.urls')),
     path('login/', auth_views.LoginView.as_view(), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
 
 ]

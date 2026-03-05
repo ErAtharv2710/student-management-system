@@ -1,65 +1,82 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
 from .models import Student
 from .forms import StudentForm
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login
+from django.contrib import messages
 
 
-# Display Student List + Search
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('student_list')
+    else:
+        form = UserCreationForm()
+
+    return render(request, 'registration/register.html', {'form': form})
+
+
+@login_required
 def student_list(request):
-    query = request.GET.get('q')
 
-    if query:
-        students = Student.objects.filter(full_name__icontains=query)
+    search = request.GET.get('search')
+
+    if search:
+        students = Student.objects.filter(full_name__icontains=search)
     else:
         students = Student.objects.all()
 
-    context = {
-        'students': students
-    }
-
-    return render(request, 'students/student_list.html', context)
+    return render(request, 'students/student_list.html', {'students': students})
 
 
-# Add Student
 @login_required
-def student_add(request):
-    form = StudentForm(request.POST or None)
+def student_create(request):
 
-    if form.is_valid():
-        form.save()
-        messages.success(request, "Student added successfully")
-        return redirect('student_list')
+    if request.method == 'POST':
+        form = StudentForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Student Added Successfully")
+            return redirect('student_list')
+
+    else:
+        form = StudentForm()
 
     return render(request, 'students/student_form.html', {'form': form})
 
 
-# Edit Student
 @login_required
-def student_edit(request, id):
+def student_update(request, id):
+
     student = get_object_or_404(Student, id=id)
-    form = StudentForm(request.POST or None, instance=student)
 
-    if form.is_valid():
-        form.save()
-        messages.success(request, "Student updated successfully")
-        return redirect('student_list')
+    if request.method == 'POST':
+        form = StudentForm(request.POST, instance=student)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Student Updated Successfully")
+            return redirect('student_list')
+
+    else:
+        form = StudentForm(instance=student)
 
     return render(request, 'students/student_form.html', {'form': form})
 
 
-# Delete Student
 @login_required
 def student_delete(request, id):
+
     student = get_object_or_404(Student, id=id)
 
-    if request.method == "POST":
+    if request.method == 'POST':
         student.delete()
-        messages.success(request, "Student deleted successfully")
+        messages.success(request, "Student Deleted")
         return redirect('student_list')
 
-
     return render(request, 'students/student_confirm_delete.html', {'student': student})
-
-
-
